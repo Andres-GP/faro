@@ -1,0 +1,17 @@
+version: 2
+updates:
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: { interval: weekly }
+    target-branch: develop
+    groups:
+      langfuse:
+        patterns: ["langfuse/*", "*langfuse*"]
+  - package-ecosystem: terraform
+    directory: /infra
+    schedule: { interval: monthly }
+    target-branch: develop
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    target-branch: develop

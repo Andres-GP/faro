@@ -1,0 +1,25 @@
+name: Health
+
+# Pings the live instance four times a day. A failed run emails the repo owner,
+# which is the whole alerting stack. Set the FARO_URL repository variable.
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Langfuse is up
+    runs-on: ubuntu-latest
+    if: vars.FARO_URL != ''
+    steps:
+      - name: Health endpoint
+        run: |
+          for i in 1 2 3; do
+            curl -fsS --max-time 15 "${{ vars.FARO_URL }}/api/public/health" && exit 0
+            sleep 30
+          done
+          exit 1

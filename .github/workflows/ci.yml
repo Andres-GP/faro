@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Format, validate, lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: opentofu/setup-opentofu@v2
+      - name: OpenTofu fmt
+        run: tofu fmt -check -recursive infra
+      - name: OpenTofu validate
+        working-directory: infra
+        run: tofu init -backend=false -input=false && tofu validate
+      - name: ShellCheck
+        run: shellcheck deploy/*.sh scripts/*.sh
+      - name: Compose config
+        run: |
+          cp scripts/smoke.env /tmp/smoke.env
+          docker compose --project-directory deploy -f deploy/compose.yml \
+            --env-file /tmp/smoke.env config --quiet
+
+  smoke:
+    name: Boot the stack and trace through it
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start Langfuse with the production compose file
+        run: |
+          docker compose -p smoke --project-directory deploy -f deploy/compose.yml \
+            --env-file scripts/smoke.env up --detach --wait --wait-timeout 600 \
+            langfuse-web langfuse-worker
+      - name: Send a trace over OTLP and read it back
+        run: scripts/smoke.sh http://localhost:3000
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -p smoke logs --tail 80

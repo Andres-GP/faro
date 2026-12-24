@@ -1,0 +1,10 @@
+# OpenTofu / Terraform: state and vars hold generated secrets
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.*
+infra/terraform.tfvars
+infra/*.tfplan
+crash.log
+.DS_Store
+.env
+*.env.local

@@ -1,0 +1,49 @@
+#cloud-config
+# First boot only. After this the server keeps itself in sync with the repo:
+# a systemd timer pulls main every 5 minutes and runs deploy/update.sh.
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - git
+  - iptables-persistent
+
+write_files:
+  - path: /opt/faro/.env
+    permissions: "0600"
+    owner: root:root
+    content: |
+      ${indent(6, env)}
+  - path: /etc/systemd/system/faro-update.service
+    content: |
+      [Unit]
+      Description=Pull faro from git and apply it
+      After=docker.service network-online.target
+      Wants=network-online.target
+      [Service]
+      Type=oneshot
+      ExecStart=/opt/faro/src/deploy/update.sh
+  - path: /etc/systemd/system/faro-update.timer
+    content: |
+      [Unit]
+      Description=Keep faro in sync with main
+      [Timer]
+      OnBootSec=1min
+      OnUnitActiveSec=5min
+      [Install]
+      WantedBy=timers.target
+
+runcmd:
+  # 4 GB swap so a ClickHouse merge spike never wakes the OOM killer.
+  - fallocate -l 4G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  - echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  - sysctl -w vm.swappiness=10 && echo 'vm.swappiness=10' > /etc/sysctl.d/99-faro.conf
+  # OCI Ubuntu images reject everything but SSH at the host firewall.
+  - iptables -I INPUT 5 -p tcp --dport 80 -m state --state NEW -j ACCEPT
+  - iptables -I INPUT 5 -p tcp --dport 443 -m state --state NEW -j ACCEPT
+  - netfilter-persistent save
+  - systemctl enable --now docker
+  - git clone --depth 1 ${repo_url} /opt/faro/src
+  - systemctl daemon-reload
+  - systemctl enable --now faro-update.timer
+  - /opt/faro/src/deploy/update.sh
