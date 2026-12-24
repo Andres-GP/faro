@@ -51,14 +51,15 @@ echo " otel: $code"
 
 code=$(curl -sS -o /dev/stderr -w '%{http_code}' -X POST "$BASE/api/public/scores" -u "$PK:$SK" \
   -H "Content-Type: application/json" \
-  --data "{\"traceId\":\"$TRACE\",\"name\":\"smoke\",\"value\":1,\"dataType\":\"NUMERIC\"}")
+  --data "[{\"traceId\":\"$TRACE\",\"name\":\"smoke\",\"value\":1,\"dataType\":\"NUMERIC\"}]")
 echo " score: $code"
 [[ "$code" =~ ^2 ]] || exit 1
 
 for _ in $(seq 1 40); do
   found=$(curl -fsS -u "$PK:$SK" "$BASE/api/public/v2/observations?traceId=$TRACE" || true)
-  if grep -q "smoke-model" <<< "$found"; then
-    echo "trace $TRACE is queryable, generation recorded"
+  # v2 observations returns a core field set by default: check the nesting, not the model name.
+  if grep -q '"type":"GENERATION"' <<< "$found" && grep -q '"name":"smoke.ask"' <<< "$found"; then
+    echo "trace $TRACE is queryable: agent span and generation recorded"
     exit 0
   fi
   sleep 5
