@@ -7,6 +7,12 @@ updates:
     groups:
       langfuse:
         patterns: ["langfuse/*", "*langfuse*"]
+    ignore:
+      # Follow the versions Langfuse tests upstream; majors need a data migration.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "clickhouse/clickhouse-server"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   - package-ecosystem: terraform
     directory: /infra
     schedule: { interval: monthly }
