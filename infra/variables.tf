@@ -79,3 +79,9 @@ variable "project_id" {
   type        = string
   default     = "portfolio"
 }
+
+variable "alert_email" {
+  description = "Where budget alerts go. Keep it in terraform.tfvars, which is git-ignored."
+  type        = string
+  default     = null
+}
