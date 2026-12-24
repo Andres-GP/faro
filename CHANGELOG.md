@@ -4,6 +4,14 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-24
+
+### Added
+
+- Quota policy that only allows Always Free compute and storage: paid shapes have an effective quota of 0.
+- $1 monthly budget with email alerts on any actual or forecast spend.
+- `scripts/wait-for-capacity.sh` retries the launch on "Out of host capacity" and stops on any other error.
+
 ## [0.1.1] - 2026-12-24
 
 ### Fixed

@@ -48,6 +48,12 @@ spikes.
 ## Staying at $0
 
 - The account is never upgraded to Pay As You Go, so Oracle has no way to bill it.
+- A quota policy ([`infra/guardrails.tf`](infra/guardrails.tf)) zeroes every compute
+  shape in the tenancy and gives back only the Always Free ones (A1: 2 OCPU / 12 GB,
+  E2.1.Micro) plus 200 GB of block storage. Paid shapes report an effective quota
+  of 0, so they cannot be created, even by a click in the console.
+- A $1 monthly budget alerts by email on the first cent of actual spend, and on any
+  forecast spend. It should never fire.
 - OpenTofu variables are validated against the Always Free limits (2 OCPU, 12 GB,
   200 GB of block storage), so a typo cannot ask for a paid shape.
 - Oracle reclaims Always Free machines that stay under 20% CPU, network *and*
@@ -77,8 +83,14 @@ Every secret (database passwords, Langfuse keys, the admin password) is generate
 by OpenTofu, written once to `/opt/faro/.env` on first boot, and lives in local
 state only. State and `terraform.tfvars` are git-ignored.
 
-If the region has no Ampere capacity (`Out of host capacity`), retry later, or
-point the apps at [Langfuse Cloud](https://langfuse.com/pricing)'s free Hobby plan:
+If the region has no Ampere capacity (`Out of host capacity`, common on the free
+tier and reported to last from hours to weeks), let a script retry for you:
+
+```bash
+INTERVAL=180 scripts/wait-for-capacity.sh   # optional ON_SUCCESS=./hook.sh
+```
+
+It stops on success or on any error that is not about capacity. Or point the apps at [Langfuse Cloud](https://langfuse.com/pricing)'s free Hobby plan:
 the integration is the same, only the URL and keys change.
 
 ## CI
