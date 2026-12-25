@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-12-25
+
+### Changed
+
+- Caddy 2.11.9, Redis 8.10, ClickHouse 26.3.82.2 and OCI provider 10.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added
