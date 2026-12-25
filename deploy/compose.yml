@@ -102,7 +102,7 @@ services:
     environment: *langfuse-env
 
   clickhouse:
-    image: docker.io/clickhouse/clickhouse-server:26.3.82.2
+    image: docker.io/clickhouse/clickhouse-server:26.3.83.10
     restart: always
     user: "101:101"
     mem_limit: 3500m
