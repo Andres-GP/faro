@@ -57,7 +57,7 @@ x-logging: &logging
 
 services:
   caddy:
-    image: docker.io/caddy:2.10.2
+    image: docker.io/caddy:2.11.9
     restart: always
     network_mode: host
     mem_limit: 128m
@@ -102,7 +102,7 @@ services:
     environment: *langfuse-env
 
   clickhouse:
-    image: docker.io/clickhouse/clickhouse-server:26.3.62.3
+    image: docker.io/clickhouse/clickhouse-server:26.3.82.2
     restart: always
     user: "101:101"
     mem_limit: 3500m
@@ -143,7 +143,7 @@ services:
       start_period: 2s
 
   redis:
-    image: docker.io/redis:7.4
+    image: docker.io/redis:8.10
     restart: always
     mem_limit: 512m
     logging: *logging
